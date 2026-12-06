@@ -4,6 +4,19 @@ An offline trivia game for Android, built on 18,343 real Wikipedia facts across 
 
 You play rounds of 10 questions, with an optional 20- or 30-second timer and optional hints (a clue and a 50:50), and after each answer the app shows the Wikipedia fact the question came from.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="30%" alt="Home screen: a mixed round, the timer and hints settings, and the topics">
+  &nbsp;
+  <img src="docs/screenshots/question.png" width="30%" alt="A Television question with the 20-second timer running and the clue and 50:50 buttons">
+  &nbsp;
+  <img src="docs/screenshots/hints.png" width="30%" alt="A Food question after using both hints: a clue from the article, and two wrong answers struck out">
+</p>
+<p align="center">
+  <img src="docs/screenshots/answer.png" width="30%" alt="A right answer: the option turns green, the Wikipedia fact appears, and a Correct strip with a Continue button slides up">
+  &nbsp;
+  <img src="docs/screenshots/results.png" width="30%" alt="Round results: 9 of 10 right, a dot per question, the longest streak, hints used, and a review of every answer">
+</p>
+
 ## What's in the repository
 
 | Path | What it is |
