@@ -1,0 +1,47 @@
+{#- Wiki Trivia chat template (Llama 3.2 format, plain chat only).
+
+    For system/user/assistant messages this renders byte-for-byte what the
+    stock Llama 3.2 template renders, i.e. the format the LoRA was trained on.
+
+    It intentionally drops the stock template's function-calling branches.
+    Their error-raising calls (and trim on non-string content) throw inside
+    llama.cpp's template capability probing, and on Android that exception
+    cannot be caught: llama.rn 0.10.x crashed with "Unknown: St13runtime_error".
+    Every expression here is safe for the probe inputs (list or null content,
+    extra roles, empty message lists), so the probes never throw.
+
+    Keep the comment free of chat-format keywords: llama.cpp picks a chat
+    format by searching the template source for marker strings.
+
+    export_gguf.sh embeds this file as the GGUF's tokenizer.chat_template. -#}
+{{- bos_token }}
+{%- if not date_string is defined %}
+    {%- if strftime_now is defined %}
+        {%- set date_string = strftime_now("%d %b %Y") %}
+    {%- else %}
+        {%- set date_string = "26 Jul 2024" %}
+    {%- endif %}
+{%- endif %}
+{%- if messages and messages[0]['role'] == 'system' %}
+    {%- set system_message = messages[0]['content'] %}
+    {%- set messages = messages[1:] %}
+{%- else %}
+    {%- set system_message = "" %}
+{%- endif %}
+{{- "<|start_header_id|>system<|end_header_id|>\n\n" }}
+{{- "Cutting Knowledge Date: December 2023\n" }}
+{{- "Today Date: " + date_string + "\n\n" }}
+{%- if system_message is string %}
+    {{- system_message | trim }}
+{%- endif %}
+{{- "<|eot_id|>" }}
+{%- for message in messages %}
+    {{- "<|start_header_id|>" + message['role'] + "<|end_header_id|>\n\n" }}
+    {%- if message['content'] is string %}
+        {{- message['content'] | trim }}
+    {%- endif %}
+    {{- "<|eot_id|>" }}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- "<|start_header_id|>assistant<|end_header_id|>\n\n" }}
+{%- endif %}

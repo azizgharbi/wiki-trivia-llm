@@ -1,0 +1,21 @@
+{
+  "model": "llama-1b@gemini",
+  "facts": 140,
+  "valid_first_try_%": 92.1,
+  "valid_%": 100.0,
+  "answer_correct_%": 65.0,
+  "single_correct_%": 50.7,
+  "self_contained_%": 95.0,
+  "good_%": 49.3,
+  "distractors_avg": 2.11,
+  "overall_avg": 1.83,
+  "good_by_category": {
+    "Arts": "9/20",
+    "Films": "7/20",
+    "Geometry": "10/20",
+    "History": "10/20",
+    "Music": "13/20",
+    "Sports": "11/20",
+    "Technology": "9/20"
+  }
+}

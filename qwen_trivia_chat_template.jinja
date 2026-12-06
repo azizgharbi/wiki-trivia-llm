@@ -1,0 +1,13 @@
+{#- Plain ChatML template for the Qwen3 trivia model: used for training (via the
+    tokenizer config of base_models/Qwen3-0.6B-chatml) and embedded in the app's GGUF, so the
+    prompt is identical in both places. No reasoning or tool-call markup. -#}
+{%- for message in messages %}
+    {{- '<|im_start|>' + message['role'] + '\n' }}
+    {%- if message['content'] is string %}
+        {{- message['content'] | trim }}
+    {%- endif %}
+    {{- '<|im_end|>\n' }}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|im_start|>assistant\n' }}
+{%- endif %}

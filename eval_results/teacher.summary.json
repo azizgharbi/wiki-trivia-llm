@@ -1,0 +1,21 @@
+{
+  "model": "teacher",
+  "facts": 140,
+  "valid_first_try_%": 100.0,
+  "valid_%": 100.0,
+  "answer_correct_%": 100.0,
+  "single_correct_%": 100.0,
+  "self_contained_%": 100.0,
+  "good_%": 100.0,
+  "distractors_avg": 3.94,
+  "overall_avg": 3.51,
+  "good_by_category": {
+    "Arts": "20/20",
+    "Films": "20/20",
+    "Geometry": "20/20",
+    "History": "20/20",
+    "Music": "20/20",
+    "Sports": "20/20",
+    "Technology": "20/20"
+  }
+}

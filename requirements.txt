@@ -1,0 +1,13 @@
+# Python packages for the data and training pipeline, pinned to the versions it last ran with.
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# Not installed by pip: the Antigravity CLI (agy) for the teacher steps, uv for export_gguf.sh's
+# GGUF conversion (it sets up its own environment), and llama-server from llama.cpp for
+# eval_student.py (brew install llama.cpp).
+
+# fetch_wiki.py: streams the Wikipedia dump.
+datasets==5.2.0
+tqdm==4.70.1
+# Training (python -m mlx_lm lora), fusing in export_gguf.sh, eval_adapter.py, play_trivia.py.
+# Apple Silicon only.
+mlx-lm==0.32.2

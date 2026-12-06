@@ -1,0 +1,21 @@
+{
+  "model": "teacher-extras",
+  "facts": 140,
+  "valid_first_try_%": 100.0,
+  "valid_%": 100.0,
+  "answer_correct_%": 100.0,
+  "single_correct_%": 98.6,
+  "self_contained_%": 99.3,
+  "good_%": 97.9,
+  "distractors_avg": 3.77,
+  "overall_avg": 3.4,
+  "good_by_category": {
+    "Arts": "20/20",
+    "Films": "20/20",
+    "Geometry": "19/20",
+    "History": "18/20",
+    "Music": "20/20",
+    "Sports": "20/20",
+    "Technology": "20/20"
+  }
+}

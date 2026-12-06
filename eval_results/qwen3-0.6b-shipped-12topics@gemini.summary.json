@@ -1,0 +1,26 @@
+{
+  "model": "qwen3-0.6b-shipped-12topics@gemini",
+  "facts": 240,
+  "valid_first_try_%": 97.9,
+  "valid_%": 99.2,
+  "answer_correct_%": 80.4,
+  "single_correct_%": 75.4,
+  "self_contained_%": 96.7,
+  "good_%": 75.0,
+  "distractors_avg": 2.91,
+  "overall_avg": 2.62,
+  "good_by_category": {
+    "Arts": "14/20",
+    "Films": "14/20",
+    "Food": "17/20",
+    "Geometry": "14/20",
+    "History": "13/20",
+    "Literature": "19/20",
+    "Music": "17/20",
+    "Pop Culture": "11/20",
+    "Science": "18/20",
+    "Sports": "14/20",
+    "Technology": "11/20",
+    "Television": "18/20"
+  }
+}

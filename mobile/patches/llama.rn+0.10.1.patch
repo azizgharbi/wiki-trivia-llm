@@ -1,0 +1,146 @@
+diff --git a/node_modules/llama.rn/cpp/jsi/JSIUtils.cpp b/node_modules/llama.rn/cpp/jsi/JSIUtils.cpp
+index 280b162..d02456f 100644
+--- a/node_modules/llama.rn/cpp/jsi/JSIUtils.cpp
++++ b/node_modules/llama.rn/cpp/jsi/JSIUtils.cpp
+@@ -2,8 +2,61 @@
+ #include "JSITaskManager.h"
+ #include "ThreadPool.h"
+ 
++#include <cxxabi.h>
++#include <typeinfo>
++
++#if defined(__ANDROID__)
++#include <android/log.h>
++#endif
++
+ namespace rnllama_jsi {
+ 
++    namespace {
++        std::string describeUnknownException() {
++            if (const std::type_info* type = abi::__cxa_current_exception_type()) {
++                return std::string("Native exception of type ") + type->name();
++            }
++            return "Unknown native exception";
++        }
++
++        // Builds the JS result on the JS thread and settles the promise.
++        //
++        // Nothing thrown here may escape: this runs inside React Native's
++        // scheduler, which only recognises exceptions from its own libc++.
++        // llama.rn's prebuilt core links a private static libc++, so an escaping
++        // exception surfaces as "Unknown: St13runtime_error" and tears down the
++        // whole React instance. Reject the promise instead so JS can handle it.
++        void settlePromise(
++            jsi::Runtime& rt,
++            const std::shared_ptr<jsi::Function>& resolve,
++            const std::shared_ptr<jsi::Function>& reject,
++            const PromiseResultGenerator& resultGenerator
++        ) {
++            std::string error;
++            try {
++                jsi::Value value = resultGenerator(rt);
++                resolve->call(rt, std::move(value));
++                return;
++            } catch (const jsi::JSError& e) {
++                error = e.getMessage();
++            } catch (const jsi::JSIException& e) {
++                error = e.what();
++            } catch (const std::exception& e) {
++                error = e.what();
++            } catch (...) {
++                error = describeUnknownException();
++            }
++#if defined(__ANDROID__)
++            __android_log_print(ANDROID_LOG_ERROR, "RNLlamaJSI", "Promise result failed: %s", error.c_str());
++#endif
++            try {
++                reject->call(rt, jsi::String::createFromUtf8(rt, error));
++            } catch (...) {
++                // The runtime is shutting down; there is nobody left to notify.
++            }
++        }
++    }
++
+     jsi::Value createPromiseTask(
+         jsi::Runtime& runtime,
+         std::shared_ptr<react::CallInvoker> callInvoker,
+@@ -40,11 +93,11 @@ namespace rnllama_jsi {
+                         try {
+                             auto resultGenerator = task();
+                             try {
+-                                callInvoker->invokeAsync([resolve, resultGenerator, runtimePtr, contextId, trackTask]() {
++                                callInvoker->invokeAsync([resolve, reject, resultGenerator, runtimePtr, contextId, trackTask]() {
+                                     // Finish task AFTER the JS callback completes (when resultGenerator runs)
+                                     TaskFinishGuard guard(contextId, trackTask);
+                                     auto& rt = *runtimePtr;
+-                                    resolve->call(rt, resultGenerator(rt));
++                                    settlePromise(rt, resolve, reject, resultGenerator);
+                                 });
+                                 invokeScheduled = true;
+                             } catch (...) {
+diff --git a/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp b/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
+index 8fbda25..43dc52a 100644
+--- a/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
++++ b/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
+@@ -24,6 +24,9 @@
+ #include <cstring>
+ #endif
+ 
++#include <cxxabi.h>
++#include <typeinfo>
++
+ using namespace facebook;
+ using json = nlohmann::ordered_json;
+ 
+@@ -224,6 +227,28 @@ namespace rnllama_jsi {
+         return arr;
+     }
+ 
++    // Probing a chat template runs llama.cpp's Jinja engine (minja), which renders
++    // edge-case inputs and relies on exceptions along the way (e.g. Llama 3.x
++    // templates call raise_exception() for parallel tool calls). A failed probe
++    // only means "not supported" - it must never abort context initialisation.
++    //
++    // On Android the prebuilt core carries its own static libc++, so its
++    // exceptions are not matched by any typed catch - not even llama.cpp's own
++    // catch (const std::exception&) blocks. Only catch (...) is reliable here.
++    static bool safeValidateChatTemplate(rnllama::llama_rn_context* ctx, bool useJinja, const char* name) {
++        const char* label = name ? name : "default";
++        try {
++            return ctx->validateModelChatTemplate(useJinja, name);
++        } catch (const std::exception& e) {
++            logError("Chat template probe failed (jinja=%d, template=%s): %s", useJinja, label, e.what());
++        } catch (...) {
++            const std::type_info* type = abi::__cxa_current_exception_type();
++            logError("Chat template probe failed (jinja=%d, template=%s): native exception of type %s",
++                     useJinja, label, type ? type->name() : "unknown");
++        }
++        return false;
++    }
++
+     static jsi::Object createModelDetails(jsi::Runtime& runtime, rnllama::llama_rn_context* ctx) {
+         jsi::Object model(runtime);
+ 
+@@ -250,11 +275,11 @@ namespace rnllama_jsi {
+ 
+         // Chat template capabilities
+         jsi::Object chatTemplates(runtime);
+-        bool llamaChat = ctx->validateModelChatTemplate(false, nullptr);
++        bool llamaChat = safeValidateChatTemplate(ctx, false, nullptr);
+         chatTemplates.setProperty(runtime, "llamaChat", llamaChat);
+ 
+         jsi::Object minja(runtime);
+-        bool minjaDefault = ctx->validateModelChatTemplate(true, nullptr);
++        bool minjaDefault = safeValidateChatTemplate(ctx, true, nullptr);
+         minja.setProperty(runtime, "default", minjaDefault);
+ 
+         jsi::Object defaultCaps(runtime);
+@@ -276,7 +301,7 @@ namespace rnllama_jsi {
+         }
+         minja.setProperty(runtime, "defaultCaps", defaultCaps);
+ 
+-        bool toolUseSupported = ctx->validateModelChatTemplate(true, "tool_use");
++        bool toolUseSupported = safeValidateChatTemplate(ctx, true, "tool_use");
+         minja.setProperty(runtime, "toolUse", toolUseSupported);
+         if (ctx->templates && ctx->templates->template_tool_use) {
+             auto caps = ctx->templates->template_tool_use->original_caps();

@@ -1,0 +1,21 @@
+{
+  "model": "qwen3-0.6b-final@gemini",
+  "facts": 140,
+  "valid_first_try_%": 97.1,
+  "valid_%": 99.3,
+  "answer_correct_%": 77.1,
+  "single_correct_%": 71.4,
+  "self_contained_%": 95.0,
+  "good_%": 68.6,
+  "distractors_avg": 2.74,
+  "overall_avg": 2.49,
+  "good_by_category": {
+    "Arts": "15/20",
+    "Films": "14/20",
+    "Geometry": "12/20",
+    "History": "17/20",
+    "Music": "11/20",
+    "Sports": "13/20",
+    "Technology": "14/20"
+  }
+}

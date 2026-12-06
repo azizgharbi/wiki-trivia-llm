@@ -1,0 +1,297 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+#
+# Everyday commands for Wiki Trivia LLM (https://taskfile.dev). Run `task` to list them.
+#
+# The dependencies do the upkeep for you:
+#   task apk     -> check (types, lint, every test, data checks, patch) + prebuild, then Gradle
+#   task check   -> setup (npm packages) and facts:sync (the app's facts are current) first
+#   task play    -> apk, then install and open the app on the connected phone or emulator
+# Steps with `sources` only rerun when their inputs changed (Task keeps checksums in .task/).
+
+version: '3'
+
+vars:
+  PY: '{{.ROOT_DIR}}/.venv/bin/python'
+  APP_ID: com.byteoutburst.wikitrivia
+  AVD: Pixel_10
+  MODEL_TAG: qwen3-0.6b
+  APK: '{{.ROOT_DIR}}/mobile/android/app/build/outputs/apk/release/app-release.apk'
+  # Computed here and passed to the commands that need them: an ANDROID_HOME that is set but
+  # empty in the shell would win over a Taskfile `env:` value.
+  ANDROID_SDK:
+    sh: echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+  # React Native 0.76 builds with Java 17: prefer it even when another JAVA_HOME is set.
+  JAVA_17:
+    sh: /usr/libexec/java_home -v 17 2>/dev/null || echo "${JAVA_HOME:-}"
+  ADB: '{{.ANDROID_SDK}}/platform-tools/adb'
+  BUILD_ENV: ANDROID_HOME="{{.ANDROID_SDK}}" JAVA_HOME="{{.JAVA_17}}"
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmds:
+      - task --list
+
+  # ---------------------------------------------------------------- setup and upkeep
+
+  setup:
+    desc: Install the app's npm packages (re-applies the llama.rn patch)
+    aliases: [deps]
+    dir: mobile
+    run: once
+    sources:
+      - package.json
+      - package-lock.json
+      - patches/*.patch
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm install --no-audit --no-fund
+
+  maintain:
+    desc: Routine upkeep - package health against the Expo SDK, outdated packages, then every check
+    cmds:
+      - task: doctor
+      - task: outdated
+      - task: check
+
+  doctor:
+    desc: Check the app's packages against the Expo SDK (needs internet)
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npx expo install --check
+      - npx --yes expo-doctor
+
+  outdated:
+    desc: List npm packages that have newer versions (information only)
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npm outdated || true
+
+  clean:
+    desc: Delete the generated Android project and build outputs (prebuild recreates them)
+    dir: mobile
+    prompt: This deletes mobile/android and its builds. Continue?
+    cmds:
+      - rm -rf android .expo
+
+  # ---------------------------------------------------------------- checks
+
+  check:
+    desc: Every check - types, lint, app and pipeline tests, data checks, the llama.rn patch
+    aliases: [ci]
+    deps: [typecheck, lint, test, patches:check]
+
+  typecheck:
+    desc: Type-check the app (TypeScript)
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npx tsc --noEmit
+
+  lint:
+    desc: Lint the app (ESLint, Expo rules) and syntax-check the Python scripts
+    deps: [lint:app, lint:py]
+
+  lint:app:
+    desc: Lint the app with ESLint (Expo rules, React hooks); fails on any warning
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npx eslint . --ext .ts,.tsx,.js --max-warnings 0
+
+  lint:py:
+    desc: Byte-compile every Python script and test (catches syntax errors)
+    preconditions: &venv
+      - sh: test -x .venv/bin/python
+        msg: 'No Python environment in .venv: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt'
+    cmds:
+      - '{{.PY}} -m compileall -q -l . tests'
+
+  test:
+    desc: All tests - the app's and the pipeline's
+    deps: [test:app, test:py]
+
+  test:app:
+    desc: 'App unit tests with Jest (options after --, e.g. task test:app -- -t hints)'
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npx jest --ci --no-watchman {{.CLI_ARGS}}
+
+  test:py:
+    desc: Pipeline tests, Python/app consistency, and checks on every fact the app ships
+    deps: [facts:sync]
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} -m unittest discover -s tests -t . {{.CLI_ARGS}}'
+
+  patches:check:
+    desc: Make sure the llama.rn patch still applies (npm only warns when it doesn't)
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - npx patch-package --error-on-fail
+
+  # ---------------------------------------------------------------- data and model
+
+  facts:sync:
+    desc: Copy the curated facts and the hints into the app (mobile/src/data/wikiFacts.json)
+    run: once
+    sources:
+      - wiki_facts_curated.jsonl
+      - hints.jsonl
+      - mobile/scripts/sync_facts.sh
+    generates:
+      - mobile/src/data/wikiFacts.json
+    cmds:
+      - ./mobile/scripts/sync_facts.sh
+
+  facts:rules:
+    desc: Export fetch_wiki.py's topic and cleaning rules for the app (after changing them)
+    preconditions: *venv
+    sources:
+      - fetch_wiki.py
+    generates:
+      - mobile/src/data/factRules.json
+    cmds:
+      - '{{.PY}} fetch_wiki.py --export-rules mobile/src/data/factRules.json'
+
+  dataset:offline:
+    desc: Rebuild the training data and the app's facts from the teacher's cache (no Antigravity calls)
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} build_dataset_v2.py --offline --extra-per-fact 2 --no-app-extras --app-facts wiki_facts_more.jsonl'
+      - task: facts:sync
+
+  dataset:teacher:
+    desc: Have the teacher write the missing questions (uses the Antigravity quota; rerun to resume)
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} build_dataset_v2.py --extra-per-fact 2 --no-app-extras --app-facts wiki_facts_more.jsonl'
+      - task: facts:sync
+
+  hints:offline:
+    desc: Rebuild hints.jsonl from the teacher's cache and put the hints in the app (no Antigravity calls)
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} build_hints.py --offline'
+      - task: facts:sync
+
+  hints:teacher:
+    desc: Have the teacher write the missing hints, first questions first (uses the Antigravity quota)
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} build_hints.py --first-only'
+      - '{{.PY}} build_hints.py'
+      - task: facts:sync
+
+  model:export:
+    desc: Fuse the trained adapters and export the GGUF the app bundles (fused_qwen3/)
+    cmds:
+      - ./export_gguf.sh
+
+  model:eval:
+    desc: 'Write and grade test questions with a GGUF (task model:eval -- --label NAME --model PATH)'
+    preconditions: *venv
+    cmds:
+      - '{{.PY}} eval_student.py {{.CLI_ARGS}}'
+
+  # ---------------------------------------------------------------- build
+
+  prebuild:
+    desc: Generate the Android project from app.json, the config plugins and the model
+    dir: mobile
+    deps: [setup]
+    method: timestamp
+    sources:
+      - app.json
+      - package.json
+      - plugins/**/*
+      - assets/**/*
+      - ../fused_qwen3/trivia-qwen3-0.6b-q4_k_m.gguf
+    generates:
+      - android/app/build.gradle
+    cmds:
+      - CI=1 npx expo prebuild --platform android --clean
+
+  apk:
+    desc: Build the release APK (runs every check and, if needed, prebuild first)
+    dir: mobile
+    deps: [check, prebuild]
+    method: timestamp
+    sources:
+      - src/**/*
+      - app.json
+      - package.json
+      - assets/**/*
+      - android/app/build.gradle
+      - android/build.gradle
+    generates:
+      - android/app/build/outputs/apk/release/app-release.apk
+    preconditions:
+      - sh: test -n "{{.JAVA_17}}"
+        msg: 'Java 17 not found: install it with `brew install --cask zulu@17`'
+      - sh: test -d "{{.ANDROID_SDK}}"
+        msg: 'Android SDK not found at {{.ANDROID_SDK}}: install Android Studio (see the README) or set ANDROID_HOME'
+    cmds:
+      - cd android && {{.BUILD_ENV}} ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+
+  release:
+    desc: Build the APK and copy it to mobile/dist/ as wiki-trivia-<version>-qwen3-0.6b.apk
+    deps: [apk]
+    vars:
+      VERSION:
+        sh: node -p "require('./mobile/app.json').expo.version"
+      OUT: 'mobile/dist/wiki-trivia-{{.VERSION}}-{{.MODEL_TAG}}.apk'
+    cmds:
+      - mkdir -p mobile/dist
+      - cp -p "{{.APK}}" "{{.OUT}}"
+      - ls -la "{{.OUT}}"
+
+  # ---------------------------------------------------------------- run on a phone or emulator
+
+  emulator:
+    desc: Start the Android emulator ({{.AVD}}) unless a device is already connected
+    status:
+      - '"{{.ADB}}" get-state 2>/dev/null | grep -q device'
+    cmds:
+      - nohup "{{.ANDROID_SDK}}/emulator/emulator" -avd {{.AVD}} > /dev/null 2>&1 &
+      - '"{{.ADB}}" wait-for-device'
+
+  device:install:
+    desc: Install the release APK on the connected phone or emulator (builds it first if needed)
+    deps: [apk]
+    preconditions: &device
+      - sh: '"{{.ADB}}" get-state 2>/dev/null | grep -q device'
+        msg: 'No phone or emulator connected: plug in a phone with USB debugging on, or run `task emulator`'
+    cmds:
+      - '"{{.ADB}}" install -r "{{.APK}}"'
+
+  device:launch:
+    desc: Open the app on the connected phone or emulator
+    preconditions: *device
+    cmds:
+      - '"{{.ADB}}" shell am start -n {{.APP_ID}}/.MainActivity'
+
+  play:
+    desc: Build if needed, install and open the app on the connected phone or emulator
+    cmds:
+      - task: device:install
+      - task: device:launch
+
+  device:logs:
+    desc: Follow the running app's log (its JavaScript messages and all errors)
+    preconditions: *device
+    cmds:
+      - '"{{.ADB}}" logcat -v time --pid="$("{{.ADB}}" shell pidof {{.APP_ID}})" ReactNativeJS:V "*:E"'
+
+  dev:
+    desc: Run a debug build with live reload on the connected phone or emulator
+    dir: mobile
+    deps: [setup]
+    cmds:
+      - '{{.BUILD_ENV}} npx expo run:android'

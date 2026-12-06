@@ -1,0 +1,31 @@
+# LoRA fine-tune of Qwen3-0.6B on data_v2 (see build_dataset_v2.py):
+#   .venv/bin/python -m mlx_lm lora -c lora_qwen3.yaml
+# The base is the full-precision bf16 model (not a 4-bit copy), so the final GGUF is quantized
+# only once. base_models/Qwen3-0.6B-chatml shares the weights of base_models/Qwen3-0.6B but uses
+# qwen_trivia_chat_template.jinja, the exact template the app's GGUF embeds.
+model: base_models/Qwen3-0.6B-chatml
+train: true
+data: data_v2_orig
+adapter_path: adapters_qwen3_12t
+fine_tune_type: lora
+num_layers: -1          # every transformer layer (all of their linear layers)
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+batch_size: 8
+iters: 1506              # ~3 epochs; set from the training-set size
+learning_rate: 2.0e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 40
+  warmup_init: 1.0e-7
+  arguments: [2.0e-5, 1506, 1.0e-6]
+mask_prompt: true       # train only on the JSON answer, not the prompt
+max_seq_length: 512
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 100
+val_batches: -1         # the whole validation set
+save_every: 100
+seed: 0

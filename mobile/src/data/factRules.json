@@ -1,0 +1,202 @@
+{
+ "categories": {
+  "History": {
+   "strong": {
+    "source": "\\b(?:ancient history|antiquity|archaeolog\\w*|battle of|bronze age|civil war|civilization\\w*|cold war|colonialism|conquest|crusade\\w*|dynasty|emperor|empir(?:e|es)|feudal\\w*|historian\\w*|iron age|medieval|mesopotamia|middle ages|monarch\\w*|ottoman|pharaoh|prehistoric|rebellion|reign(?:ed)?|roman republic|sultan\\w*|treaty|world war)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:ancient|century|centuries|colonial|colony|historical|independence|invasion|kingdom|military|revolution|ruler|siege|sovereign|statesman|bc|bce|ad)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:order of the british empire|science fiction|fictional|video game|board game|role-playing|television series|tv series|studio album|debut album|single by|film directed|drama film|comedy film|horror film|animated film|novel by|comic book|manga|anime|software|operating system|chemical element|minor planet|asteroid|constellation|spacecraft)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Sports": {
+   "strong": {
+    "source": "\\b(?:athlete\\w*|athletics|badminton|baseball|basketball|boxing|championship\\w*|cricket(?:er)?|cycling|fifa|footballer|formula one|golf(?:er)?|grand slam|gymnastics|ice hockey|major league|marathon|mlb|motorsport|nba|ncaa|nfl|nhl|olympic\\w*|paralympic\\w*|premier league|rugby|soccer|stadium|super bowl|swimming|tennis|tournament\\w*|track and field|triathlon|uefa|volleyball|world cup|wrestling)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:coach(?:ed|ing)?|competition|division|goalkeeper|gold medal|league|match(?:es)?|medal\\w*|pitcher|playoff\\w*|quarterback|racing|referee|season|sport\\w*|striker|team|trophy)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:delian league|hanseatic league|league of nations|political party|video game|fictional|studio album|film directed|television series|municipality|commune|species of)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Geometry": {
+   "strong": {
+    "source": "\\b(?:cartesian|circumference|collinear|congruen\\w*|conic section|convex hull|coplanar|ellipse|elliptical|euclidean|fractal\\w*|geometric\\w*|geometry|hexagon\\w*|hyperbola|hyperbolic|hyperplane|hypotenuse|icosahedron|isometr\\w*|manifold\\w*|non-euclidean|octagon\\w*|octahedron|parabola|parallelogram|pentagon\\w*|perpendicular|platonic solid|polygon\\w*|polyhedr\\w*|pythagorean|quadrilateral\\w*|rhombus|tessellation|tetrahedron|topolog\\w*|trapezoid|triangle\\w*|triangular|trigonometr\\w*|voronoi)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:angle\\w*|area|axiom|circle\\w*|cone|cube|curvature|curve|cylinder|diameter|dimension\\w*|line segment|mathematic\\w*|orthogonal|plane|prism|pyramid|radius|sphere|spherical|symmetr\\w*|theorem|vertex|vertices|volume)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:arctic circle|antarctic circle|circle line|traffic circle|crop circle|u\\.s\\. department of defense|anatom\\w*|sphincter|organ in|constellation|island|archipelago|germanic tribe|municipality|commune|studio album|film directed|video game|fictional|song by|band formed|species of|genus of)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Arts": {
+   "strong": {
+    "source": "\\b(?:art gallery|art museum|ballet|baroque|calligraphy|ceramics|choreograph\\w*|classical music|composer|concerto|cubis\\w*|etching|fine art\\w*|fresco|impressionis\\w*|lithograph\\w*|modernis\\w*|mural|oil on canvas|opera|orchestra\\w*|painter\\w*|painting\\w*|playwright|pottery|printmaking|renaissance|sculptor\\w*|sculpture\\w*|sonata|surrealis\\w*|symphonic|symphony|visual art\\w*|watercolor)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:architect\\w*|artistic|artwork\\w*|cathedral|exhibition|gallery|gothic|literature|museum|neoclassical|novel\\w*|poet\\w*|portrait|statue|theater|theatre)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:computer architecture|microarchitecture|software architecture|instruction set|network architecture|system architecture|processor|programming language|assembly language|video game|operating system|algorithm|semiconductor|transistor|software)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Music": {
+   "strong": {
+    "source": "\\b(?:studio album|debut album|live album|compilation album|extended play|record label|recording artist|singer-songwriter|singer|songwriter|rapper|hip hop|hip-hop|rock band|pop band|punk rock|heavy metal|indie rock|alternative rock|jazz|blues|country music|electronic music|rhythm and blues|reggae|musician\\w*|guitarist|bassist|drummer|keyboardist|vocalist|billboard|grammy|discography|music video|concert tour|record producer)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:albums?|songs?|band|lyrics?|melod\\w*|guitar\\w*|piano|vocals?|tour(?:ed|ing)?|charts?|charted|singles?|genre|records)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:video game|film directed|feature film|species of|genus of|municipality|commune|village in|political party|software)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Films": {
+   "strong": {
+    "source": "\\b(?:feature film|film directed|directed by|drama film|comedy film|horror film|thriller film|action film|animated film|documentary film|science fiction film|romance film|crime film|war film|western film|musical film|short film|silent film|box office|screenplay|screenwriter|cinematograph\\w*|filmmaker\\w*|film festival|academy awards?|oscars|oscar[- ](?:nominated|winning|nomination)|golden globe|bafta|cannes|sundance|hollywood|bollywood|motion picture|theatrical release|film adaptation|film studio|starring)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:films?|movies?|actors?|actress(?:es)?|director|producer|cast|premiered?|cinema\\w*|sequel|remake|roles?|characters?|plot)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:video game|studio album|debut album|television series|tv series|sitcom|soap opera|species of|genus of|municipality|commune|village in)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Technology": {
+   "strong": {
+    "source": "\\b(?:software|hardware|computers?|computing|computer science|programming language|source code|open[- ]source|operating system|microprocessor\\w*|semiconductor\\w*|transistors?|integrated circuits?|microchips?|internet|world wide web|web browser|search engine|smartphones?|mobile phones?|telecommunications?|artificial intelligence|machine learning|neural networks?|algorithms?|encryption|cryptograph\\w*|databases?|compilers?|silicon valley|electronics?|robots?|robotics|invent(?:ed|or|ors|ion|ions)|patent(?:s|ed)?|spacecraft|video game consoles?|engineer(?:s|ing)?)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:technolog\\w*|digital|devices?|networks?|data|electric\\w*|machines?|wireless|chips?|memory|processors?|programm\\w*|circuits?|protocols?|interface|firmware|servers?|online|web)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:video game(?! consoles?)|radio station|television station|tv station|railway station|metro station|electronic music|electronic dance|electronica|studio album|film directed|institute of technology|university of technology|species of|genus of|municipality|commune|village in|political party)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Science": {
+   "strong": {
+    "source": "\\b(?:physicists?|physics|chemists?|chemistry|chemical compounds?|biologists?|biology|biological|botan\\w*|zoolog\\w*|ecolog\\w*|genetics?|genetic|genomes?|dna|rna|proteins?|enzymes?|molecules?|molecular|atoms?|atomic|electrons?|protons?|neutrons?|quantum|particle physics|astronom\\w*|astrophysic\\w*|galax(?:y|ies)|nebulae?|black holes?|exoplanets?|supernovae?|neuroscien\\w*|evolution(?:ary)?|photosynthesis|bacteri(?:um|a|al)|viruses|virus|vaccines?|geolog\\w*|volcan\\w*|tectonic\\w*|meteorolog\\w*|scientists?|nobel prize in (?:physics|chemistry|physiology or medicine)|periodic table|chemical elements?|isotopes?|thermodynamic\\w*|relativity|dinosaurs?|paleontolog\\w*|palaeontolog\\w*)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:scien\\w*|research\\w*|theory|theories|discover\\w*|species|cells?|organisms?|planets?|orbit\\w*|telescopes?|energy|mass|reactions?|compounds?|minerals?|fossils?|climate|experiment\\w*|laborator\\w*|hypothes\\w*|elements?|professor|journal)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:computer virus\\w*|science fiction|fictional|video game|board game|studio album|debut album|single by|film directed|television series|tv series|political scien\\w*|social scien\\w*|computer scien\\w*|species of|genus of|municipality|commune|village in|political party|footballer|band formed)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Pop Culture": {
+   "strong": {
+    "source": "\\b(?:internet memes?|memes?|viral videos?|went viral|youtubers?|youtube channel|influencers?|tiktok|instagram|social media personalit(?:y|ies)|internet celebrit(?:y|ies)|celebrit(?:y|ies)|video games?|comic books?|comics|superheroe?s?|anime|manga|cosplay\\w*|fandoms?|fan fiction|pop culture|popular culture|toy lines?|action figures?|board games?|trading cards?|theme parks?|mascots?|emojis?|catchphrases?|media franchises?|marvel comics|dc comics|pokémon|pokemon|nintendo|playstation|xbox|barbie|lego|walt disney|star wars|harry potter)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:fans?|fanbase|popular|followers|subscribers|viral|trends?|trending|merchandise|cult following|games?|gaming|characters?|series|streaming|online|internet|websites?|magazines?|tabloids?|fashion|brands?|icons?|iconic|parod(?:y|ies)|spin-offs?|sequels?|franchises?|players?)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:studio album|debut album|single by|song by|film directed|feature film|drama film|comedy film|horror film|animated film|television series|tv series|sitcom|species of|genus of|municipality|commune|village in|political party|footballer|olympic\\w*)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Television": {
+   "strong": {
+    "source": "\\b(?:television series|tv series|television shows?|tv shows?|sitcoms?|soap operas?|miniseries|mini-series|talk shows?|game shows?|reality (?:television|tv)|television programs?|television programmes?|television films?|tv films?|television networks?|tv networks?|television channels?|tv channels?|broadcast networks?|showrunners?|emmy awards?|primetime emmy|prime time|primetime|telenovelas?|web series|streaming series|netflix|hbo|bbc one|bbc two|nbc|cbs|american broadcasting company|fox network|aired on|premiered on)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:episodes?|seasons?|series|aired|airing|broadcast\\w*|networks?|channels?|presenters?|host(?:ed|s)?|viewers|ratings|cast|starring|actors?|actress(?:es)?|pilot|spin-offs?|syndicat\\w*|streaming|renewed|cancell?ed|finale|television|tv)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:radio station|radio programs?|radio programmes?|television station|tv station|film directed|feature film|studio album|debut album|video game|species of|genus of|municipality|commune|village in|political party)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Literature": {
+   "strong": {
+    "source": "\\b(?:novels?|novelists?|novellas?|poets?|poetry|poems?|short stor(?:y|ies)|literary|literature|memoirs?|autobiograph\\w*|anthology|anthologies|sonnets?|epic poems?|playwrights?|dramatists?|booker prize|pulitzer prize for fiction|nobel prize in literature|hugo awards?|nebula awards?|fairy tales?|folk tales?|fables?|essayists?|book series|children's books?|picture books?|graphic novels?)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:authors?|writers?|written|wrote|books?|published|publishers?|publication|fiction|chapters?|protagonist|characters?|editions?|translat\\w*|bestsell\\w*|best-selling|prize|verse|essays?|biograph\\w*|genre|trilogy|sequel|series)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:studio album|debut album|single by|song by|video game|species of|genus of|municipality|commune|village in|political party|software)\\b",
+    "ignoreCase": true
+   }
+  },
+  "Food": {
+   "strong": {
+    "source": "\\b(?:cuisines?|dish(?:es)?|recipes?|ingredients?|culinary|cookbooks?|chefs?|restaurants?|bakery|bakeries|pastr(?:y|ies)|desserts?|cakes?|breads?|cheeses?|sauces?|soups?|stews?|salads?|sandwich(?:es)?|noodles?|dumplings?|curry|curries|condiments?|confectioner(?:y|ies)?|chocolates?|candy|candies|snack foods?|beverages?|wines?|winer(?:y|ies)|beers?|brewer(?:y|ies)|whiske?ys?|liqueurs?|cocktails?|coffee|foods?|street food|fast food|michelin stars?|delicac(?:y|ies)|cooking|baked goods)\\b",
+    "ignoreCase": true
+   },
+   "support": {
+    "source": "\\b(?:cook(?:ed|s)?|bak(?:ed|ing)|fried|frying|grilled|roasted|boiled|flavou?r\\w*|tast(?:e|es|y)|sweet|spic(?:e|es|y)|meat|beef|pork|chicken|fish|rice|wheat|flour|sugar|milk|butter|eggs?|fruits?|vegetables?|tea|served|eaten|traditional|brands?|drinks?|alcohol\\w*|menu)\\b",
+    "ignoreCase": true
+   },
+   "exclude": {
+    "source": "\\b(?:species of|genus of|municipality|commune|village in|political party|studio album|debut album|single by|song by|film directed|television series|tv series|video game|software|satellite dish|dish network)\\b",
+    "ignoreCase": true
+   }
+  }
+ },
+ "badTitlePrefixes": [
+  "List of ",
+  "Index of ",
+  "Outline of ",
+  "Timeline of ",
+  "Glossary of ",
+  "Category:",
+  "Template:",
+  "Portal:",
+  "Wikipedia:"
+ ],
+ "badParagraph": {
+  "source": "(?:may refer to|primarily refers to|commonly refers to|can refer to|usually refers to|refers to:|is a list of|are lists of)",
+  "ignoreCase": true
+ },
+ "brokenHole": {
+  "source": "(?:,\\s*,|\\b(?:the|a|an|in|at|of|from|by|to|for|with|as)\\s*[,;.]|\\(\\s*[,;:]\\s*\\))",
+  "ignoreCase": false
+ },
+ "dateTitle": {
+  "source": "^(?:\\d{1,4}(?:\\s*(?:BC|BCE|AD|CE))?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2})$",
+  "ignoreCase": true
+ },
+ "leadingFragment": {
+  "source": "^(?:[,;:]|(?:is|was|are|were|or|and|also|has|had)\\b)",
+  "ignoreCase": false
+ },
+ "minChars": 140,
+ "maxChars": 550,
+ "minScore": 3
+}

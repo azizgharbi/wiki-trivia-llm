@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+android/
+ios/
+dist/
+*.gguf
+*.apk
+*.aab
+npm-debug.*
+yarn-error.*

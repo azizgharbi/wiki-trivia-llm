@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Wiki Trivia LLM",
+    "slug": "wiki-trivia-llm",
+    "version": "1.7.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0B1020",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1020"
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#0B1020",
+      "barStyle": "light-content"
+    },
+    "android": {
+      "package": "com.byteoutburst.wikitrivia",
+      "versionCode": 8,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#0B1020"
+      },
+      "permissions": []
+    },
+    "plugins": [
+      [
+        "./plugins/withBundledModel",
+        {
+          "modelSource": "../fused_qwen3/trivia-qwen3-0.6b-q4_k_m.gguf",
+          "assetName": "trivia-qwen3-0.6b-q4_k_m.gguf"
+        }
+      ],
+      [
+        "llama.rn",
+        {
+          "enableEntitlements": true,
+          "forceCxx20": true,
+          "enableOpenCLAndHexagon": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "extraProguardRules": "-keep class com.rnllama.** { *; }\n-keep class com.byteoutburst.wikitrivia.BundledModelModule { *; }"
+          }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": ["./assets/fonts/Fraunces-SemiBold.ttf"]
+        }
+      ]
+    ]
+  }
+}

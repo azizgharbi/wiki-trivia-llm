@@ -1,0 +1,21 @@
+{
+  "model": "llama-1b",
+  "facts": 140,
+  "valid_first_try_%": 92.1,
+  "valid_%": 100.0,
+  "answer_correct_%": 70.0,
+  "single_correct_%": 50.7,
+  "self_contained_%": 86.4,
+  "good_%": 45.0,
+  "distractors_avg": 2.18,
+  "overall_avg": 1.94,
+  "good_by_category": {
+    "Arts": "9/20",
+    "Films": "7/20",
+    "Geometry": "7/20",
+    "History": "8/20",
+    "Music": "12/20",
+    "Sports": "10/20",
+    "Technology": "10/20"
+  }
+}
