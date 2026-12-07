@@ -45,11 +45,26 @@ for fact in facts:
         if key in hints:
             q['hint'] = hints[key]
             hinted += 1
+# Facts unfit for ages 13 and up (fetch_wiki.MATURE_RE, exported to factRules.json) go with
+# their checked questions, so the app's model never writes about them either.
+rules = json.load(open(root / 'mobile/src/data/factRules.json', encoding='utf-8'))
+mature = re.compile(rules['mature']['source'], re.IGNORECASE if rules['mature']['ignoreCase'] else 0)
+def shown_texts(fact):
+    yield fact['title']
+    yield fact['fact']
+    for q in fact.get('verified') or []:
+        yield q['question']
+        yield from q['options']
+        yield q.get('hint') or ''
+before = len(facts)
+facts = [fact for fact in facts if not any(mature.search(t) for t in shown_texts(fact))]
+unfit = before - len(facts)
+hinted = sum(1 for fact in facts for q in fact.get('verified') or [] if q.get('hint'))
 out = root / 'mobile/src/data/wikiFacts.json'
 out.parent.mkdir(parents=True, exist_ok=True)
 with open(out, 'w', encoding='utf-8') as f:
     json.dump(facts, f, ensure_ascii=False, separators=(',', ':'))
 checked = sum(len(fact.get('verified') or []) for fact in facts)
 print(f'Synced {len(facts)} facts from {src.name} -> {out} ({repaired} leads given back their subject, '
-      f'{hinted}/{checked} checked questions with a hint)')
+      f'{unfit} unfit for ages 13+ left out, {hinted}/{checked} checked questions with a hint)')
 "

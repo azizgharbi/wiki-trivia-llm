@@ -1,6 +1,6 @@
-# Wiki Trivia LLM
+# wikitrivia
 
-An offline trivia game for Android, built on 18,343 real Wikipedia facts across 12 topics. A large teacher model wrote and checked 25,967 questions ahead of time; after those, a fine-tuned Qwen3-0.6B writes new ones right on the phone (a 397 MB GGUF run with llama.rn), also from fresh Wikipedia articles when the phone is online. It never asks the same question twice.
+An offline trivia game for Android, built on 18,251 real Wikipedia facts across 12 topics. A large teacher model wrote and checked 25,831 questions ahead of time; after those, a fine-tuned Qwen3-0.6B writes new ones right on the phone (a 397 MB GGUF run with llama.rn), also from fresh Wikipedia articles when the phone is online. It never asks the same question twice.
 
 You play rounds of 10 questions, with an optional 20- or 30-second timer and optional hints (a clue and a 50:50), and after each answer the app shows the Wikipedia fact the question came from.
 

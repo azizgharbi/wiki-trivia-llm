@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { SegmentedControl, SegmentOption } from '../../components/SegmentedControl';
 import { ROUND_SIZE } from '../../services/round';
@@ -14,6 +14,9 @@ import { ModelStatus } from './ModelStatus';
 import { PlayCard } from './PlayCard';
 
 const brandMark = require('../../../assets/brand-mark.png');
+
+// Google Play wants the privacy policy linked inside the app as well as on the store page.
+const PRIVACY_POLICY_URL = 'https://github.com/azizgharbi/wiki-trivia-llm/blob/main/PRIVACY.md';
 
 // Two topics per row.
 const TOPIC_ROWS: Category[][] = [];
@@ -54,7 +57,7 @@ export function HomeScreen({
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <Image source={brandMark} style={styles.brandMark} accessibilityIgnoresInvertColors />
-          <AppText variant="label">Wiki Trivia LLM</AppText>
+          <AppText variant="label">wikitrivia</AppText>
         </View>
         <AppText variant="display" accessibilityRole="header">
           Ready for a round?
@@ -123,9 +126,22 @@ export function HomeScreen({
         </AppText>
       )}
 
-      <AppText variant="caption" style={styles.footer}>
-        Facts from Wikipedia, licensed CC BY-SA 4.0.
-      </AppText>
+      <View style={styles.footer}>
+        <AppText variant="caption" style={styles.footerText}>
+          Facts from Wikipedia, licensed CC BY-SA 4.0.
+        </AppText>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityHint="Opens the privacy policy in your browser"
+          hitSlop={spacing.sm}
+          onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
+          style={({ pressed }) => [styles.privacyLink, pressed && styles.privacyLinkPressed]}
+        >
+          <AppText variant="caption" style={styles.privacyText}>
+            Privacy policy
+          </AppText>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -178,7 +194,21 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   footer: {
+    alignItems: 'center',
+  },
+  footerText: {
     textAlign: 'center',
     fontWeight: '400',
+  },
+  privacyLink: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  privacyLinkPressed: {
+    opacity: 0.6,
+  },
+  privacyText: {
+    color: colors.textSecondary,
+    textDecorationLine: 'underline',
   },
 });

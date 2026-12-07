@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Wiki Trivia LLM",
-    "slug": "wiki-trivia-llm",
-    "version": "1.7.0",
+    "name": "wikitrivia",
+    "slug": "wikitrivia",
+    "version": "1.8.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -19,13 +19,18 @@
     },
     "android": {
       "package": "com.byteoutburst.wikitrivia",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",
         "backgroundColor": "#0B1020"
       },
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       [
@@ -35,6 +40,7 @@
           "assetName": "trivia-qwen3-0.6b-q4_k_m.gguf"
         }
       ],
+      "./plugins/withUploadSigning",
       [
         "llama.rn",
         {

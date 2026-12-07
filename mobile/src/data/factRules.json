@@ -196,6 +196,10 @@
   "source": "^(?:[,;:]|(?:is|was|are|were|or|and|also|has|had)\\b)",
   "ignoreCase": false
  },
+ "mature": {
+  "source": "\\b(?:porn(?!ic)\\w*|\\w*fuck\\w*|erotic\\w*|prostitut\\w*|brothels?|strip ?clubs?|strippers?|orgasm\\w*|masturbat\\w*|fetish\\w*|bdsm|incest\\w*|pa?edophil\\w*|molest\\w*|child (?:abuse|sexual abuse)|rap(?:e|ed|es|ing|ist|ists)|sexual(?:ly)? (?:abuse\\w*|assault\\w*|violence|harass\\w*|exploit\\w*|content|intercourse|activity|acts?)|sex (?:work\\w*|abuse|trafficking|scandals?|offen\\w*|tapes?|toys?|acts?|slaves?)|testic\\w*|genital\\w*|penis(?:es)?|vagina\\w*|nud(?:e|es|ity|ist|ists|ism)|cocaine|heroin|methamphetamine|crystal meth|overdos(?:e|ed|es|ing)|shit(?:s|ty|post\\w*|head\\w*)?|cunts?|bitch(?:es|y)?|bastards?|whores?|sluts?)\\b",
+  "ignoreCase": true
+ },
  "minChars": 140,
  "maxChars": 550,
  "minScore": 3

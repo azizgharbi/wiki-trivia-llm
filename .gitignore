@@ -1,4 +1,4 @@
-# Wiki Trivia LLM
+# wikitrivia
 #
 # Committed: the code, Taskfile.yml and tests/, the facts (wiki_facts*.jsonl, hints.jsonl), the
 # teacher's cache (.cache/teacher_v2/*.jsonl, days of Antigravity quota to recreate), the

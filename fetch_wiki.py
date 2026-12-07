@@ -417,6 +417,23 @@ BAD_PARA_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
+# Topics that don't belong in a game for ages 13 and up: sexual content, swearing (often in
+# band and film titles) and hard drugs. War and crime in historical facts stay. The app applies
+# the same rule (via factRules.json) to the bundled facts, downloaded articles and the questions
+# its model writes. Word boundaries keep names like Pornichet, Scunthorpe, Bitche, Penistone,
+# Slutsky, "rapeseed" and "heroine" out of it. Shared with JavaScript: no Python-only syntax.
+MATURE_RE = re.compile(
+    r"\b(?:porn(?!ic)\w*|\w*fuck\w*|erotic\w*|prostitut\w*|brothels?|strip ?clubs?|strippers?|"
+    r"orgasm\w*|masturbat\w*|fetish\w*|bdsm|incest\w*|pa?edophil\w*|molest\w*|"
+    r"child (?:abuse|sexual abuse)|rap(?:e|ed|es|ing|ist|ists)|"
+    r"sexual(?:ly)? (?:abuse\w*|assault\w*|violence|harass\w*|exploit\w*|content|intercourse|"
+    r"activity|acts?)|sex (?:work\w*|abuse|trafficking|scandals?|offen\w*|tapes?|toys?|acts?|"
+    r"slaves?)|testic\w*|genital\w*|penis(?:es)?|vagina\w*|nud(?:e|es|ity|ist|ists|ism)|"
+    r"cocaine|heroin|methamphetamine|crystal meth|overdos(?:e|ed|es|ing)|"
+    r"shit(?:s|ty|post\w*|head\w*)?|cunts?|bitch(?:es|y)?|bastards?|whores?|sluts?)\b",
+    re.IGNORECASE,
+)
+
 # A lead whose subject was a stripped template, e.g. "is a platform video game ..." or
 # ", or simmered rice cake, is ...": the article title is put back in front.
 LEADING_FRAGMENT_RE = re.compile(r"^(?:[,;:]|(?:is|was|are|were|or|and|also|has|had)\b)")
@@ -657,6 +674,7 @@ def export_rules(path: str, args: argparse.Namespace) -> None:
         "brokenHole": pattern(BROKEN_HOLE_RE),
         "dateTitle": pattern(DATE_TITLE_RE),
         "leadingFragment": pattern(LEADING_FRAGMENT_RE),
+        "mature": pattern(MATURE_RE),
         "minChars": args.min_chars,
         "maxChars": args.max_chars,
         "minScore": args.min_score,
@@ -723,6 +741,8 @@ def main() -> None:
                 continue
             cleaned = restore_subject(title, cleaned)
             if not (args.min_chars <= len(cleaned) <= args.max_chars):
+                continue
+            if MATURE_RE.search(f"{title}. {cleaned}"):
                 continue
 
             cat = classify_fact(

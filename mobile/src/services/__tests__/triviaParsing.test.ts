@@ -52,6 +52,8 @@ describe('validateTrivia', () => {
     ['an answer that is not an option', { ...good, answer: 'Pluto' }],
     ['a question that is too short', { ...good, question: 'Mars?' }],
     ['a missing answer', { question: good.question, options: good.options }],
+    ['swearing in an option', { ...good, options: ['Mars', 'Venus', 'Jupiter', 'Get Fucked'] }],
+    ['a sexual topic', { ...good, question: 'Which studio is known for pornography in Chatsworth?' }],
   ])('rejects %s', (_label, raw) => {
     expect(validateTrivia(raw as never)).toBeNull();
   });

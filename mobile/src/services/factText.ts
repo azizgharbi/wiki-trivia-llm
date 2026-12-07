@@ -19,6 +19,7 @@ interface FactRules {
   brokenHole: PatternSpec;
   dateTitle: PatternSpec;
   leadingFragment: PatternSpec;
+  mature?: PatternSpec;
   minChars: number;
   maxChars: number;
   minScore: number;
@@ -44,8 +45,19 @@ const BAD_PARAGRAPH = compile(rules.badParagraph);
 const BROKEN_HOLE = compile(rules.brokenHole);
 const DATE_TITLE = compile(rules.dateTitle);
 const LEADING_FRAGMENT = compile(rules.leadingFragment);
+const MATURE = rules.mature ? compile(rules.mature) : null;
 
 export const FACT_MIN_CHARS = rules.minChars;
+
+/**
+ * True if any of the texts touches a topic that doesn't belong in a game for ages 13 and up:
+ * sexual content, swearing or hard drugs (fetch_wiki.py's MATURE_RE). The bundled facts are
+ * already free of them (sync_facts.sh leaves them out); this screens downloaded articles and the
+ * questions the model writes.
+ */
+export function isMature(...texts: (string | null | undefined)[]): boolean {
+  return MATURE !== null && texts.some((text) => !!text && MATURE.test(text));
+}
 export const FACT_MAX_CHARS = rules.maxChars;
 
 function distinctMatches(re: RegExp, text: string): Set<string> {

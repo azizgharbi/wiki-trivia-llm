@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
@@ -23,6 +23,7 @@ import { HintBar } from './HintBar';
 import { OptionRow, OptionState } from './OptionRow';
 import { QuestionSkeleton } from './QuestionSkeleton';
 import { QuizTopBar } from './QuizTopBar';
+import { ReportSheet } from './ReportSheet';
 import { RoundSummary } from './RoundSummary';
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -98,6 +99,8 @@ export function QuizScreen({
   /** Answers so far in this round. */
   const [answers, setAnswers] = useState<RoundAnswer[]>([]);
   const [questionNumber, setQuestionNumber] = useState(0);
+  /** The report sheet for the shown question is open. */
+  const [reporting, setReporting] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const mounted = useRef(true);
   /** The generation the screen is currently waiting on. */
@@ -272,7 +275,7 @@ export function QuizScreen({
         ) : (
           <FadeIn key={questionNumber} style={styles.question}>
             <View style={styles.header}>
-              <QuestionMeta question={phase.question} />
+              <QuestionMeta question={phase.question} onReport={() => setReporting(true)} />
               {timeLimit > 0 && (
                 <Countdown
                   seconds={timeLimit}
@@ -328,6 +331,13 @@ export function QuizScreen({
         />
       )}
 
+      <ReportSheet
+        visible={reporting && phase.kind === 'question'}
+        question={phase.kind === 'question' ? phase.question : null}
+        accent={accent}
+        onClose={() => setReporting(false)}
+      />
+
       {phase.kind === 'summary' && (
         <View style={styles.actionBar}>
           <Button title="Topics" variant="secondary" onPress={onExit} style={styles.actionSecondary} />
@@ -339,33 +349,47 @@ export function QuizScreen({
 }
 
 /** The question's topic (its own, also in a mixed round) and where the question came from. */
-function QuestionMeta({ question }: { question: TriviaQuestion }) {
+function QuestionMeta({ question, onReport }: { question: TriviaQuestion; onReport: () => void }) {
   const topic = categoryStyles[question.sourceFact.category];
   const seconds = (question.generationMs / 1000).toFixed(1);
   return (
     <View style={styles.meta}>
-      <View style={styles.badge}>
+      <View style={[styles.badge, styles.metaTopic]}>
         <MaterialCommunityIcons name={topic.icon} size={18} color={topic.accent} />
         <AppText variant="label" style={{ color: topic.accent }}>
           {topic.label}
         </AppText>
       </View>
-      {question.source === 'verified' ? (
-        <View style={styles.badge}>
-          <MaterialCommunityIcons name="check-decagram" size={16} color={colors.success} />
-          <AppText variant="caption">Verified</AppText>
-        </View>
-      ) : question.sourceFact.origin === 'online' ? (
-        <View style={styles.badge}>
-          <MaterialCommunityIcons name="web" size={16} color={colors.textTertiary} />
-          <AppText variant="caption">New from Wikipedia</AppText>
-        </View>
-      ) : (
-        <View style={styles.badge}>
-          <MaterialCommunityIcons name="cellphone" size={16} color={colors.textTertiary} />
-          <AppText variant="caption">Written on your phone in {seconds}s</AppText>
-        </View>
-      )}
+      <SourceBadge question={question} seconds={seconds} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Report this question"
+        hitSlop={spacing.sm}
+        onPress={onReport}
+        style={({ pressed }) => [styles.reportButton, pressed && styles.reportPressed]}
+      >
+        <MaterialCommunityIcons name="flag-outline" size={20} color={colors.textTertiary} />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Where the question came from: checked ahead of time, or written on the phone. */
+function SourceBadge({ question, seconds }: { question: TriviaQuestion; seconds: string }) {
+  return question.source === 'verified' ? (
+    <View style={styles.badge}>
+      <MaterialCommunityIcons name="check-decagram" size={16} color={colors.success} />
+      <AppText variant="caption">Verified</AppText>
+    </View>
+  ) : question.sourceFact.origin === 'online' ? (
+    <View style={styles.badge}>
+      <MaterialCommunityIcons name="web" size={16} color={colors.textTertiary} />
+      <AppText variant="caption">New from Wikipedia</AppText>
+    </View>
+  ) : (
+    <View style={styles.badge}>
+      <MaterialCommunityIcons name="cellphone" size={16} color={colors.textTertiary} />
+      <AppText variant="caption">Written on your phone in {seconds}s</AppText>
     </View>
   );
 }
@@ -454,6 +478,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+  },
+  metaTopic: {
+    flex: 1,
+  },
+  reportButton: {
+    width: 36,
+    height: 36,
+    marginRight: -spacing.sm,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportPressed: {
+    backgroundColor: colors.surfacePressed,
   },
   options: {
     gap: spacing.md,

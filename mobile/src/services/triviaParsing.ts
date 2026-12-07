@@ -4,6 +4,8 @@
  * module) so they can be unit-tested.
  */
 
+import { isMature } from './factText';
+
 // Must match STUDENT_SYSTEM_PROMPT in build_dataset_v2.py exactly (checked by
 // tests/test_consistency.py): the model was trained with it.
 export const STUDENT_SYSTEM_PROMPT =
@@ -76,6 +78,9 @@ export function validateTrivia(parsed: RawTrivia | null, random: () => number = 
     if (!match) return null;
     answer = match;
   }
+
+  // Nothing unfit for ages 13 and up, even from a clean fact: such a try counts as invalid.
+  if (isMature(question, ...options)) return null;
 
   // Shuffle options at runtime for extra variety
   const shuffled = [...options];

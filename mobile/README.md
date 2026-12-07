@@ -1,6 +1,6 @@
-# Wiki Trivia LLM — Standalone Offline Android APK
+# wikitrivia — Standalone Offline Android APK
 
-Self-contained React Native (`Expo` + `llama.rn`) Android app with **both** a fine-tuned **Qwen3-0.6B** GGUF model (`trivia-qwen3-0.6b-q4_k_m.gguf`, 397 MB) and 18,343 Wikipedia facts with 25,967 checked questions bundled **inside the APK** — install the APK and play immediately with zero setup or internet connection.
+Self-contained React Native (`Expo` + `llama.rn`) Android app with **both** a fine-tuned **Qwen3-0.6B** GGUF model (`trivia-qwen3-0.6b-q4_k_m.gguf`, 397 MB) and 18,251 Wikipedia facts with 25,831 checked questions bundled **inside the APK** — install the APK and play immediately with zero setup or internet connection.
 
 Topics: History, Science, Geometry, Technology, Sports, Arts, Literature, Music, Movies, Television, Pop Culture and Food, or all of them mixed. (Movies is called Films in the data, the training files and the code; only the name on screen changed.) The next question is generated in the background while you answer the current one, so most questions appear instantly.
 
@@ -56,7 +56,7 @@ With hints on ("Hints" on the home screen, also remembered), each question offer
 |---|---|
 | `task check` | Every check, in parallel: TypeScript, ESLint (Expo rules), the app's Jest tests, the Python tests, a syntax check of the scripts, and whether the llama.rn patch still applies |
 | `task apk` | The release APK; runs `check` first, and `prebuild` when `app.json`, a plugin, a package or the model changed |
-| `task release` | `apk`, then copies it to `dist/wiki-trivia-<version>-qwen3-0.6b.apk` |
+| `task release` | `apk`, then copies it to `dist/wikitrivia-<version>-qwen3-0.6b.apk` |
 | `task play` | `apk`, then installs and opens it on the connected phone or emulator (`task emulator` starts one) |
 | `task device:logs` | Follows the running app's log |
 | `task maintain` | Package health against the Expo SDK (`expo install --check`, `expo-doctor`), outdated packages, then `check` |

@@ -1,4 +1,52 @@
-import { classifyFact, FACT_MAX_CHARS, FACT_MIN_CHARS, factFromExtract, isBadTitle } from '../factText';
+import rawFacts from '../../data/wikiFacts.json';
+import type { WikiFact } from '../../types/trivia';
+import { classifyFact, FACT_MAX_CHARS, FACT_MIN_CHARS, factFromExtract, isBadTitle, isMature } from '../factText';
+
+describe('isMature', () => {
+  it.each([
+    'Porn Star Zombies is a 2007 horror comedy film.',
+    'Young People Fucking is a 2007 Canadian comedy film.',
+    'Shit & Chanel was a Danish pop group.',
+    'That Yellow Bastard is a Sin City limited series.',
+    'The rumour that Hitler had only one testicle.',
+    'The novel follows a man addicted to heroin.',
+    'She was a sex worker in the film.',
+  ])('flags %p', (text) => {
+    expect(isMature(text)).toBe(true);
+  });
+
+  it.each([
+    'The 1988 Tour de France began in Pornichet.',
+    'Scunthorpe United is an English football club.',
+    'Bitche is a commune in the Moselle department.',
+    'Penistone is a market town in South Yorkshire.',
+    'Leonid Slutsky is a Russian football manager.',
+    'Rapeseed oil is used for cooking.',
+    'The heroine of the novel is a governess.',
+    'Saikin Koi Shiteru? is a 2009 otome game.',
+    'Bastardo del Grappa is an Italian cheese.',
+    'The Sex Pistols were an English punk rock band.',
+    'The Battle of Hastings was fought in 1066.',
+  ])('lets %p through', (text) => {
+    expect(isMature(text)).toBe(false);
+  });
+
+  it('checks every text it is given, and skips missing ones', () => {
+    expect(isMature(undefined, 'Which planet is red?', null, 'Get Fucked')).toBe(true);
+    expect(isMature(undefined, null, '')).toBe(false);
+  });
+
+  it('finds nothing in the bundled facts, their checked questions or their clues', () => {
+    const flagged = (rawFacts as WikiFact[])
+      .filter(
+        (f) =>
+          isMature(f.title, f.fact) ||
+          (f.verified ?? []).some((v) => isMature(v.question, v.hint, ...v.options)),
+      )
+      .map((f) => f.title);
+    expect(flagged).toEqual([]);
+  });
+});
 
 describe('isBadTitle', () => {
   it.each(['List of rivers of France', 'Mercury (disambiguation)', '1066', 'March 3', '  '])('rejects %p', (title) => {

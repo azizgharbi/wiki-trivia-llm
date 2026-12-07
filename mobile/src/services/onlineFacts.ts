@@ -1,7 +1,7 @@
 import * as FileSystem from 'expo-file-system';
 import { CATEGORIES, Category, CategoryFilter, WikiFact } from '../types/trivia';
 import { factBank, shuffle } from './factBank';
-import { classifyFact, factFromExtract, isBadTitle } from './factText';
+import { classifyFact, factFromExtract, isBadTitle, isMature } from './factText';
 import { seenStore } from './seenStore';
 
 /**
@@ -14,7 +14,7 @@ import { seenStore } from './seenStore';
 
 const API_URL = 'https://en.wikipedia.org/w/api.php';
 // Wikimedia asks API clients to name themselves in the User-Agent.
-const USER_AGENT = 'WikiTriviaLLM/1.3 (Android trivia game)';
+const USER_AGENT = 'wikitrivia/1.8 (Android trivia game)';
 const FILE = `${FileSystem.documentDirectory}online-facts.json`;
 
 /** Searches that turn up articles for each topic; the topic rules then check every article. */
@@ -298,7 +298,7 @@ class OnlineFacts {
         if (views < MIN_VIEWS_30_DAYS) continue;
       }
       const fact = factFromExtract(page.extract ?? '', title);
-      if (!fact) continue;
+      if (!fact || isMature(title, fact)) continue;
       const category = classifyFact(title, fact, topic);
       if (!category || this.ready[category].length >= MAX_KEPT_PER_TOPIC) continue;
       this.ready[category].push({ category, title, fact, origin: 'online' });

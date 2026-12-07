@@ -7,6 +7,7 @@ import { QuizScreen } from './screens/quiz/QuizScreen';
 import { factBank } from './services/factBank';
 import { ensureBundledModelReady } from './services/modelStorage';
 import { onlineFacts } from './services/onlineFacts';
+import { reports } from './services/reports';
 import { seenStore } from './services/seenStore';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from './services/settings';
 import { LifetimeStats, statsStore } from './services/statsStore';
@@ -21,6 +22,8 @@ import { errorMessage } from './utils/format';
 void seenStore.load();
 void onlineFacts.load();
 void statsStore.load();
+// Reports saved while offline go out now, if there is a connection.
+void reports.flush();
 
 function TriviaApp() {
   const [model, setModel] = useState<ModelState>({ status: 'preparing' });
